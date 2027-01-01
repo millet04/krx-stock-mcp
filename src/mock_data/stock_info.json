@@ -1,0 +1,26 @@
+{
+  "response": {
+    "body": {
+      "items": {
+        "item": [
+          {
+            "basDt": "20250102",
+            "corpNm": "지에스건설(주)",
+            "crno": "1101110002694",
+            "isinCd": "KR7006360002",
+            "itmsNm": "GS건설",
+            "mrktCtg": "KOSPI",
+            "srtnCd": "A006360"
+          }
+        ]
+      },
+      "numOfRows": 10,
+      "pageNo": 1,
+      "totalCount": 1
+    },
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    }
+  }
+}

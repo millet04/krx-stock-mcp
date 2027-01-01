@@ -1,230 +1,92 @@
-from datetime import datetime
-from typing import Optional, Literal
-from pydantic import (
-    BaseModel, Field, field_validator, model_validator
-)
+from __future__ import annotations
 
-class ToolRequestModel(BaseModel):
-    stock: Optional[str] = Field(
-        default = None,
-        description = "정보를 조회하고자 하는 종목의 이름",
-        examples = ["삼성전자"]
+import re
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+
+class StockQueryRequest(BaseModel):
+    stock: str | None = Field(default=None, description="종목명")
+    identifier: str | None = Field(default=None, description="6자리 ticker 또는 KR ISIN")
+    market: str | None = Field(default=None, description="KOSPI, KOSDAQ 또는 KONEX")
+    begin_date: str | None = Field(default=None, description="조회 시작일")
+    end_date: str | None = Field(default=None, description="조회 종료일")
+
+    begin_vs: str | None = None
+    end_vs: str | None = None
+    begin_flt_rt: str | None = None
+    end_flt_rt: str | None = None
+    begin_trqu: str | None = None
+    end_trqu: str | None = None
+    begin_tr_prc: str | None = None
+    end_tr_prc: str | None = None
+    begin_lstg_st_cnt: str | None = None
+    begin_mrkt_tot_amt: str | None = None
+    end_mrkt_tot_amt: str | None = None
+
+    @field_validator("identifier")
+    @classmethod
+    def validate_identifier(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return value
+        if re.fullmatch(r"\d{6}", value):
+            return value
+        if re.fullmatch(r"KR\d{10}", value):
+            return value
+        raise ValueError("identifier must be a 6-digit ticker or a 12-character KR ISIN")
+
+    @field_validator(
+        "begin_date",
+        "end_date",
+        "begin_vs",
+        "end_vs",
+        "begin_flt_rt",
+        "end_flt_rt",
+        "begin_trqu",
+        "end_trqu",
+        "begin_tr_prc",
+        "end_tr_prc",
+        "begin_lstg_st_cnt",
+        "begin_mrkt_tot_amt",
+        "end_mrkt_tot_amt",
     )
-    ticker: Optional[str] = Field(
-        default = None,
-        description = "정보를 조회하고자 하는 종목이 속한 주식 시장",
-        examples = ["005930", "KR7338100001"]
-    )
-    market: Literal["코스피", "코스닥", "코넥스", "알수없음"] = Field(
-        default = "알수없음",
-        description = "정보를 조회하고자 하는 종목이 속한 주식 시장",
-        examples = ["코스피"]
-    )
-    date: Optional[str] = Field(
-        default = None,
-        description = "정보 조회의 기준이 되는 날짜 (YYYYMMDD)",
-        examples = ["20250103"]
-    )
+    @classmethod
+    def reject_whitespace_only(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            return None
+        return value
 
     @model_validator(mode="after")
-    def validate_stock_or_ticker(cls, model):
-        if not model.stock and not model.ticker:
-            raise ValueError("Either 'stock' or 'ticker' must be provided.")
-        return model
-
-    @field_validator("ticker")
-    def validate_ticker(cls, ticker):
-        if not ticker:
-            return ticker
-        if ticker.isdigit() and len(ticker) == 6:
-            return ticker
-        elif ticker.startswith("KR") and len(ticker) == 12 and ticker[2:].isdigit():
-            return ticker[3:9]
-        else:
-            raise ValueError("The variable 'ticker' must be in '000000' format.")
-    
-    @field_validator("date")
-    def validate_date(cls, date):
-        if date is None:
-            return date
-        try:
-            datetime.strptime(date, "%Y%m%d")
-        except ValueError:
-            raise ValueError("The variable 'date' must be in 'YYYYMMDD' format.")
-        return date
+    def validate_dates(self) -> StockQueryRequest:
+        for value in (self.begin_date, self.end_date):
+            if value is not None:
+                _validate_date_format(value)
+        return self
 
 
-class StockInfoOutputModel(BaseModel):
-    isu_cd: Optional[str] = Field(
-        default=None,
-        descrption="표준코드",
-        examples=["KR7338100001"],
-        alias="ISU_CD"
-    )
-    isu_srt_cd: Optional[str] = Field(
-        default=None,
-        descrption="단축코드",
-        examples=["338100"],
-        alias="ISU_SRT_CD" 
-    )
-    isu_nm: Optional[str] = Field(
-        default=None,
-        description="한글 종목명",
-        examples=["NH프라임리츠보통주"],
-        alias="ISU_NM"
-    )
-    isu_abbrv: Optional[str] = Field(
-        default=None,
-        description="한글 종목약명",
-        examples=["NH프라임리츠"],
-        alias="ISU_ABBRV"
-    )
-    isu_eng_nm: Optional[str] = Field(
-        default=None,
-        description="영문 종목명",
-        examples=["NH Prime REIT"],
-        alias="ISU_ENG_NM"
-    )
-    list_dd: Optional[str] = Field(
-        default=None,
-        description="상장일",
-        examples=["20191205"],
-        alias="LIST_DD"
-    )
-    mkt_tp_nm: Optional[str] = Field(
-        default=None,
-        description="시장구분",
-        examples=["KOSPI"],
-        alias="MKT_TP_NM"
-    )
-    secugrp_nm: Optional[str] = Field(
-        default=None,
-        description="증권구분",
-        examples=["부동산투자회사"],
-        alias="SECUGRP_NM"
-    )
-    sect_tp_nm: Optional[str] = Field(
-        default=None,
-        description="소속부",
-        examples=["-"],
-        alias="SECT_TP_NM"
-    )
-    kind_stkcert_tp_nm: Optional[str] = Field(
-        default=None,
-        description="주식종류",
-        examples=["보통주"],
-        alias="KIND_STKCERT_TP_NM"
-    )
-    parval: Optional[str] = Field(
-        default=None,
-        description="액면가",
-        examples=["500"],
-        alias="PARVAL"
-    )
-    list_shrs: Optional[str] = Field(
-        default=None,
-        description="상장주식수",
-        examples=["18660000"],
-        alias="LIST_SHRS"
-    )
-
-    model_config = {
-        "extra": "forbid"
-    }
+def _validate_date_format(value: str) -> None:
+    formats = ("%Y%m%d", "%Y%m", "%m%d", "%m")
+    if not any(_can_parse(value, fmt) for fmt in formats):
+        raise ValueError("date must use YYYYMMDD, YYYYMM, MMDD, or MM format")
 
 
-class StockPriceOutputModel(BaseModel):
-    bas_dd: Optional[str] = Field(
-        default=None,
-        descrption="기준일자",
-        examples=["20200414"],
-        alias="BAS_DD"
-    )
-    isu_cd: Optional[str] = Field(
-        default=None,
-        descrption="종목코드",
-        examples=["338100"],
-        alias="ISU_CD"
-    )
-    isu_nm: Optional[str] = Field(
-        default=None,
-        description="한글 종목명",
-        examples=["NH프라임리츠"],
-        alias="ISU_NM"
-    )
-    mkt_nm: Optional[str] = Field(
-        default=None,
-        description="시장구분",
-        examples=["KOSPI"],
-        alias="MKT_NM"
-    )
-    sect_tp_nm: Optional[str] = Field(
-        default=None,
-        description="소속부",
-        examples=["-"],
-        alias="SECT_TP_NM"
-    )
-    tdd_clsprc: Optional[str] = Field(
-        default=None,
-        description="종가",
-        examples=["4715"],
-        alias="TDD_CLSPRC"
-    )
-    cmpprevdd_prc: Optional[str] = Field(
-        default=None,
-        description="대비",
-        examples=["25"],
-        alias="CMPPREVDD_PRC"
-    )
-    fluc_rt: Optional[str] = Field(
-        default=None,
-        description="등락률",
-        examples=["0.53"],
-        alias="FLUC_RT"
-    )
-    tdd_opnprc: Optional[str] = Field(
-        default=None,
-        description="시가",
-        examples=["4655"],
-        alias="TDD_OPNPRC"
-    )
-    tdd_hgprc: Optional[str] = Field(
-        default=None,
-        description="고가",
-        examples=["4720"],
-        alias="TDD_HGPRC"
-    )
-    tdd_lwprc: Optional[str] = Field(
-        default=None,
-        description="저가",
-        examples=["4655"],
-        alias="TDD_LWPRC"
-    )
-    acc_trdvol: Optional[str] = Field(
-        default=None,
-        description="거래량",
-        examples=["21363"],
-        alias="ACC_TRDVOL"
-    )
-    acc_trdval: Optional[str] = Field(
-        default=None,
-        description="거래대금",
-        examples=["100332885"],
-        alias="ACC_TRDVAL"
-    )
-    mktcap: Optional[str] = Field(
-        default=None,
-        description="시가총액",
-        examples=["87981900000"],
-        alias="MKTCAP"
-    )
-    list_shrs: Optional[str] = Field(
-        default=None,
-        description="시가총액",
-        examples=["18660000"],
-        alias="LIST_SHRS"
-    )
+def _can_parse(value: str, fmt: str) -> bool:
+    try:
+        datetime.strptime(value, fmt)
+    except ValueError:
+        return False
+    return True
 
-    model_config = {
-        "extra": "forbid"
-    }
+
+class ApiItem(BaseModel):
+    model_config = {"extra": "allow"}
+
+
+class ApiListResponse(BaseModel):
+    items: list[dict[str, Any]]
+    total_count: int
+    returned_count: int
+    is_truncated: bool
+    limit: int = 9999

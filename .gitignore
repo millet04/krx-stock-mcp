@@ -4,3 +4,7 @@ __pycache__/
 .python-version
 uv.lock
 .env
+specs/
+docs/
+notebooks/
+AGENTS.md

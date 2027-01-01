@@ -1,0 +1,34 @@
+# MCP server settings
+[server]
+
+# Name shown by the MCP server.
+server_name = "krx-stock-mcp"
+
+# stdio: local MCP process
+# streamable-http: HTTP MCP server
+transport = "stdio"
+
+# Bind address used by direct Streamable HTTP execution.
+# 127.0.0.1 allows local access only.
+# 0.0.0.0 allows access through the machine or container network interfaces.
+host = "127.0.0.1"
+
+# Port used by Streamable HTTP.
+port = 8000
+
+# MCP HTTP endpoint path.
+path = "/mcp"
+
+# Upstream API settings
+[api]
+
+# mock: use local fixture data without an API key
+# api: call the real public API and require the API_KEY environment variable
+mode = "api"
+
+# HTTP request timeout in seconds.
+timeout = 30
+
+# Do not store the API key in this file.
+# PowerShell: $env:API_KEY = "your-api-key"
+# Linux/macOS: export API_KEY="your-api-key"

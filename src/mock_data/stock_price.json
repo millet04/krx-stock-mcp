@@ -1,0 +1,51 @@
+{
+  "response": {
+    "body": {
+      "items": {
+        "item": [
+          {
+            "basDt": "20250103",
+            "clpr": "17950",
+            "fltRt": "3.46",
+            "hipr": "18010",
+            "isinCd": "KR7006360002",
+            "itmsNm": "GS건설",
+            "lopr": "17280",
+            "lstgStCnt": "85581490",
+            "mkp": "17280",
+            "mrktCtg": "KOSPI",
+            "mrktTotAmt": "1536187745500",
+            "srtnCd": "006360",
+            "trPrc": "5792492980",
+            "trqu": "326266",
+            "vs": "600"
+          },
+          {
+            "basDt": "20250102",
+            "clpr": "17350",
+            "fltRt": "0",
+            "hipr": "17740",
+            "isinCd": "KR7006360002",
+            "itmsNm": "GS건설",
+            "lopr": "17220",
+            "lstgStCnt": "85581490",
+            "mkp": "17380",
+            "mrktCtg": "KOSPI",
+            "mrktTotAmt": "1484838851500",
+            "srtnCd": "006360",
+            "trPrc": "5995297570",
+            "trqu": "344088",
+            "vs": "0"
+          }
+        ]
+      },
+      "numOfRows": 10000,
+      "pageNo": 1,
+      "totalCount": 2
+    },
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    }
+  }
+}

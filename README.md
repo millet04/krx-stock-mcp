@@ -1,130 +1,162 @@
+<h1 align="center">KRX Stock MCP (version 3)</h1>
+
+공공데이터포털 주식 API (KRX API)를 MCP 도구로 제공하는 서버입니다. 종목명, ticker, ISIN, 시장, 날짜 및 시세 조건으로 **종목정보**와 **주식시세**를 조회할 수 있습니다.
+
+다음은 Codex에 KRX Stock MCP를 등록해 사용한 화면입니다.
+
 <div align="center">
 
-## KRX-Stock MCP Server
-
-![Version](https://img.shields.io/github/v/release/millet04/krx-stock-mcp)
-![Python](https://img.shields.io/badge/python-%3E%3D3.13-blue)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+<img src="images/krx-stock-mcp-image2.png" alt="Codex에 등록된 KRX Stock MCP Version 3" width="600">
 
 </div>
 
-KRX(한국거래소) API를 활용해 국내 주식 시장(KOSPI, KOSDAQ, KONEX)에 상장된 종목의 **주가**와 **종목정보**를 제공하는 MCP 서버입니다. 로컬 환경의 Claud Desktop 에서 사용하실 수 있습니다.  
+## 🛠️ MCP 도구
 
-&nbsp;
+### `get_stock_info`
 
-<div align="center">
-<img src="images/krx-stock-mcp-image.png" width="430" height="350" />
-</div>
+한국거래소 상장 종목의 기본정보를 조회합니다. 종목명, ticker, ISIN, 시장 및 날짜 조건을 사용해 검색할 수 있습니다.
 
-&nbsp;
+### `get_stock_price`
 
-KRX-Stock MCP의 주요 특징은 다음과 같습니다.
+종목별 주식시세를 조회합니다. 날짜 범위와 시장 조건뿐 아니라 등락률, 거래량, 거래대금, 시가총액 등 시세 관련 범위 조건으로 검색할 수 있습니다.
 
-- *'종목코드' 또는 '종목명'으로 정보 조회 가능*
-- *정확한 종목명을 입력하지 않아도 정보 조회 가능*
-- *주식 시장명을 함께 입력하지 않아도 정보 조회 가능*
-- *특정 날짜 및 API에서 제공하는 최신 정보까지 조회 가능*
-- *도구별 캐시를 활용해 API 호출 최소화*
+## ✨ 추가 기능
 
+- 종목명을 기준으로 검색하고, 검색 결과가 없을 때 유사한 종목명을 자동으로 찾습니다.
+- 단일 날짜 또는 여러 날짜의 데이터를 조회할 수 있습니다.
+- 여러 검색 조건을 함께 지정해 원하는 결과만 좁혀볼 수 있습니다.
+- 결과가 많은 경우 전체 결과 수와 실제 반환 수, 일부 결과 여부를 확인할 수 있습니다.
+- API 키 없이 mock 모드로 설치 및 연동 상태를 확인할 수 있습니다.
+- 최신 데이터를 로컬 데이터 파일에 병합하는 업데이트 스크립트를 제공합니다.
 
+## 🗓️ 조회 가능 범위
 
-## Primitives
-KRX-Stock MCP가 제공하는 기능은 다음과 같습니다. 
+주식정보와 주식시세는 **2020년 1월 2일부터 전일 기준 가장 최근 개장일까지** 조회할 수 있습니다.
 
+이 서버는 실시간 주가 조회를 제공하지 않습니다. 당일 데이터가 아직 API에 반영되지 않았거나 장중인 경우에는 조회할 수 없으며, 현재 주가를 요청하면 전일 기준 가장 최근 개장일의 데이터를 조회합니다.
 
-- ```get_stock_info_by_date```  : 주어진 종목의 **종목정보**를 제공하는 도구(tool)입니다. 구체적인 날짜가 주어지지 않을 경우 최근 개장일 기준으로 검색합니다.
+## 📦 설치
 
-- ```get_stock_price_by_date``` : 주어진 종목의 **주가정보**를 제공하는 도구입니다. 구체적인 날짜가 주어지지 않을 경우 최근 개장일 기준으로 검색합니다.
+Python 3.13 이상을 권장합니다.
 
-
-
-## Enhancements
-KRX-Stock MCP는 다음과 같은 추가적인 기능을 제공합니다.
-
-
-#### 1. Date Watcher ```watcher.py```
-날짜(KST) 변화를 모니터링합니다. 이를 통해 사용자가 구체적인 날짜를 밝히지 않아도 최신 정보를 제공 받을 수 있도록 합니다.
-
-#### 2. Cache ```cache.py```
-KRX API 요청을 최소화하기 위한 캐시(LRU) 입니다. 각 도구마다 각자의 캐시를 가지며, *'(날짜, 시장)'* 을 키로 데이터를 저장합니다. 가장 수요가 많은 최신 정보는 항상 저장하고 있습니다. 
-
-#### 3. Resolver ```resolver.py```
- 사용자가 종목명을 제공한 경우 종목명이 정확히 일치하지 않아도 응답을 받을 수 있도록 가장 유사한 종목명을 매칭합니다. 종목코드를 제공한 경우라면 해당 종목코드가 실제로 존재하는지 확인합니다.  
-
-
-
-## Settings
-KRX-Stock MCP를 사용하기 앞서 다음과 같은 환경 설정이 필요합니다.
-
-#### 1. API 키 발급
-
-KRX-Stock 서버를 사용하기 위해서는 KRX(한국거래소) API 키를 발급받아야 합니다. 다음 순서에 따라 API 키를 발급 받고 이용할 수 있습니다.
-
-(1) [한국거래소 데이터마켓](https://openapi.krx.co.kr/contents/OPP/MAIN/main/index.cmd) 접속  
-(2) 회원가입/로그인      
-(3) '마이페이지 > API 인증키 신청'에서 인증키 발급  
-(4) '서비스이용 > 주식'에서 [유가증권 일별매매정보](), [코스닥 일별매매정보](), [코넥스 일별매매정보](), [유가증권 일별매매정보](), [코스닥 종목기본정보](), [코넥스 종목기본정보]() 링크 접속 후, API 이용신청  
-
-
-#### 2. Environments
-
-**(1) 레포지토리 복사**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
 ```
-git clone https://github.com/millet04/krx-stock-mcp.git
-cd krx-stock-mcp
+
+## 🔑 API 사용 신청
+
+API 모드로 사용하려면 공공데이터포털에서 다음 절차를 진행해야 합니다.
+
+1. [공공데이터포털](https://www.data.go.kr/)에 로그인한 후 마이페이지에서 개인 API 인증키를 발급합니다.
+2. [주가 시세 API](https://www.data.go.kr/data/15094808/openapi.do)에서 활용신청을 합니다.
+3. [종목 정보 API](https://www.data.go.kr/data/15094775/openapi.do)에서 활용신청을 합니다.
+
+발급받은 인증키는 소스 코드나 `config.toml`에 직접 기록하지 말고 `API_KEY` 환경변수 또는 MCP 클라이언트 설정의 `env` 항목으로 등록합니다.
+
+## ⚙️ 설정
+
+`config.toml`에서 서버와 API 실행 모드를 설정합니다.
+
+```toml
+[server]
+server_name = "krx-stock-mcp"
+transport = "stdio"
+host = "127.0.0.1"
+port = 8000
+path = "/mcp"
+
+[api]
+mode = "api" # api 또는 mock
+timeout = 30
 ```
-위의 절차에 따라 발급 받은 API 키를 `.env.sample` 파일에 입력합니다. <u>서버 실행 전 파일명을 `.env`로 수정해야 서버가 정상적으로 실행됩니다.</u>
 
-**(2) 라이브러리 설치**
+API 모드에서는 API 키를 환경변수로 주입합니다.
 
-다음과 같이 uv 환경에서 코드를 실행하는 것이 편리합니다.
+```powershell
+$env:API_KEY = "발급받은_API_KEY"
 ```
-# 동일한 라이브러리 설치
-uv sync 
 
-# 가상환경 실행
-uv venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+API 키 없이 테스트하려면 `[api]`의 `mode`를 `mock`으로 설정합니다.
 
-# 서버실행 확인
-uv run main.py
-``` 
-> Claud Desktop 에서 MCP 서버를 사용할 경우, 사용자가 직접 서버를 실행할 필요는 없습니다. 코드가 정상적으로 실행되는지만 확인하면 됩니다. 
+## ▶️ 실행
 
+### 로컬 stdio
 
-
-
-## How to use
-환경 설정을 모두 마쳤다면, Claud Desktop에 KRX-Stock MCP를 등록해야 합니다.
-
-
-#### (1) Claud Desktop
-Claud Desktop에서 KRX-Stock MCP를 사용하기 위해 ```'파일 > 설정 > 개발자 > claud_desktop_config.json'``` 파일을 다음과 같이 수정해야 합니다. 
-
+```powershell
+.\.venv\Scripts\python.exe main.py --config config.toml
 ```
+
+API 키는 실행 터미널의 환경변수 대신 MCP 클라이언트 설정에 등록할 수 있습니다. mock 모드에서는 `API_KEY`가 필요하지 않습니다.
+
+Codex의 `config.toml`에는 다음과 같이 등록합니다.
+
+```toml
+[mcp_servers.krx-stock-mcp]
+command = "C:/Users/kimmi/project/krx-stock-mcp/.venv/Scripts/python.exe"
+args = [
+  "C:/Users/kimmi/project/krx-stock-mcp/main.py",
+  "--config",
+  "C:/Users/kimmi/project/krx-stock-mcp/config.toml"
+]
+env = { API_KEY = "발급받은_API_KEY" }
+```
+
+Claude Desktop의 `claude_desktop_config.json`에는 다음과 같이 등록합니다. Windows에서는 일반적으로 `%APPDATA%\Claude\claude_desktop_config.json`에 있습니다.
+
+```json
 {
   "mcpServers": {
     "krx-stock-mcp": {
-      "command": "uv",
+      "command": "C:/Users/kimmi/project/krx-stock-mcp/.venv/Scripts/python.exe",
       "args": [
-        "--directory",
-        "C:\\...\\...\\...\\krx-stock-mcp", # main.py 가 있는 경로
-        "run",
-        "main.py"
-      ]
+        "C:/Users/kimmi/project/krx-stock-mcp/main.py",
+        "--config",
+        "C:/Users/kimmi/project/krx-stock-mcp/config.toml"
+      ],
+      "env": {
+        "API_KEY": "발급받은_API_KEY"
+      }
     }
   }
 }
 ```
-> Claud Desktop (호스트)이 백그라운드에서 서버 역할을 하는 프로세스를 실행하고 응답을 수신합니다. 이때 호스트와 서버(프로세스)는 HTTP/HTTPS 가 아닌 **표준 입출력(STDIO)** 을 통해 통신합니다.
 
-#### (2) Health Check
-Claud Desktop 에서는 Date Watcher, Cache 등 KRX-Stock MCP의 내부 동작을 파악하기 쉽지 않습니다. 서버의 동작을 확인하기 위해 `health_check.py` 파일을 실행해 서버에 직접 요청을 보낼 수 있습니다.
-```
-# 서버 실행
-uv run main.py --transport stramable-http
+경로는 자신의 프로젝트 위치에 맞게 바꾸고, 설정 후 Codex 또는 Claude Desktop을 완전히 종료한 뒤 다시 시작합니다.
 
-# 클라이언트 실행 (Health Check)
-# -> health_check_entries.json의 값들이 서버에 요청됨
-uv run health_check.py
+### Streamable HTTP
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
+
+외부에서 접근하거나 여러 worker를 사용할 때는 다음처럼 실행할 수 있습니다.
+
+```bash
+./run-application.sh --host 0.0.0.0 --port 8000 --workers 2 --api-key "$API_KEY"
+```
+
+MCP endpoint는 `http://127.0.0.1:8000/mcp`, 상태 확인 endpoint는 `GET /health`입니다.
+
+## 🔄 데이터 업데이트
+
+API에서 최신 데이터를 조회해 기존 `data/stock_info_*.json`, `data/stock_price_*.json` 파일에 중복을 제거하고 병합합니다. 기본적으로 기존 파일의 `.bak` 백업을 생성합니다.
+
+이 데이터 파일은 MCP 도구가 직접 반환하는 결과가 아니라 Resolver가 종목명을 보완 검색할 때 사용합니다. 사용자가 입력한 종목명이 API에서 정확히 검색되지 않으면 Resolver가 이 파일의 종목명 목록과 비교해 가장 유사한 종목을 찾고, 해당 종목 코드로 다시 조회합니다. 따라서 새로운 종목이나 변경된 종목명이 검색되도록 주기적으로 최신 데이터를 반영하는 것이 좋습니다.
+
+```powershell
+$env:API_KEY = "발급받은_API_KEY"
+.\.venv\Scripts\python.exe scripts\update_stock_data.py
+```
+
+```powershell
+.\.venv\Scripts\python.exe scripts\update_stock_data.py --date 20261230
+.\.venv\Scripts\python.exe scripts\update_stock_data.py --dry-run
+```
+
+## 🔒 보안 주의사항
+
+- API 키를 소스 코드나 `config.toml`에 직접 기록하지 마세요.
+- API 키는 `API_KEY` 환경변수 또는 실행 인자로 주입하세요.
+- 외부 공개 HTTP 서비스는 HTTPS, 방화벽, 인증 정책과 함께 운영하세요.
