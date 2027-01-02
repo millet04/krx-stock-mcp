@@ -94,11 +94,11 @@ Codex의 `config.toml`에는 다음과 같이 등록합니다.
 
 ```toml
 [mcp_servers.krx-stock-mcp]
-command = "C:/Users/kimmi/project/krx-stock-mcp/.venv/Scripts/python.exe"
+command = "<project-path>/.venv/Scripts/python.exe"
 args = [
-  "C:/Users/kimmi/project/krx-stock-mcp/main.py",
+  "<project-path>/main.py",
   "--config",
-  "C:/Users/kimmi/project/krx-stock-mcp/config.toml"
+  "<project-path>/config.toml"
 ]
 env = { API_KEY = "발급받은_API_KEY" }
 ```
@@ -109,11 +109,11 @@ Claude Desktop의 `claude_desktop_config.json`에는 다음과 같이 등록합�
 {
   "mcpServers": {
     "krx-stock-mcp": {
-      "command": "C:/Users/kimmi/project/krx-stock-mcp/.venv/Scripts/python.exe",
+      "command": "<project-path>/.venv/Scripts/python.exe",
       "args": [
-        "C:/Users/kimmi/project/krx-stock-mcp/main.py",
+        "<project-path>/main.py",
         "--config",
-        "C:/Users/kimmi/project/krx-stock-mcp/config.toml"
+        "<project-path>/config.toml"
       ],
       "env": {
         "API_KEY": "발급받은_API_KEY"
